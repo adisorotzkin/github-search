@@ -11,7 +11,8 @@ public static class RepositoryEndpoints
 
     public static void MapRepositoryEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/repositories/search", SearchAsync);
+        app.MapGet("/api/repositories/search", SearchAsync)
+            .RequireAuthorization();
     }
 
     // GET /api/repositories/search?q=keyword

@@ -1,3 +1,4 @@
+using GithubSearch.Api.Configuration;
 using GithubSearch.Api.Endpoints;
 using GithubSearch.Api.Services;
 
@@ -19,8 +20,23 @@ builder.Services.AddHttpClient<IGitHubSearchService, GitHubSearchService>(client
     client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
 });
 
+builder.Services.AddJwtAuthentication(builder.Configuration);
+builder.Services.AddLoginRateLimit();
+
+// Return every error, including unexpected ones, in the same JSON format.
+builder.Services.AddProblemDetails();
+
 var app = builder.Build();
 
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
+// The order matters: first identify the user, then check what the user may access.
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseRateLimiter();
+
+app.MapAuthEndpoints();
 app.MapRepositoryEndpoints();
 
 app.Run();

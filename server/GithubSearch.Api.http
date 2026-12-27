@@ -1,7 +1,25 @@
 @host = http://localhost:5286
 
+### Log in - run this first
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "demo1", "password": "Demo1-Pass!" }
+
+### Wrong password - returns 401
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "demo1", "password": "wrong" }
+
 ### Search repositories
 GET {{host}}/api/repositories/search?q=calendar
+Authorization: Bearer {{login.response.body.$.token}}
 
 ### Empty keyword - returns 400
 GET {{host}}/api/repositories/search?q=
+Authorization: Bearer {{login.response.body.$.token}}
+
+### No token - returns 401
+GET {{host}}/api/repositories/search?q=calendar
