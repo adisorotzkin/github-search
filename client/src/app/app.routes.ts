@@ -10,6 +10,12 @@ export const routes: Routes = [
     loadComponent: () => import('./search/search-page').then((file) => file.SearchPage),
   },
   {
+    path: 'bookmarks',
+    title: 'My bookmarks | GitHub Search',
+    canActivate: [loggedInGuard],
+    loadComponent: () => import('./bookmarks/bookmarks-page').then((file) => file.BookmarksPage),
+  },
+  {
     path: 'login',
     title: 'Log in | GitHub Search',
     canActivate: [loggedOutGuard],

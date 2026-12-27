@@ -7,14 +7,18 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, Observable, of, Subject, switchMap } from 'rxjs';
-import { getErrorMessage } from '../api-error';
+import { ErrorBar, getErrorMessage } from '../api-error';
 import { BookmarksService } from '../bookmarks/bookmarks-service';
-import { Repository } from '../repositories/repository';
-import { RepositoryCard } from '../repositories/repository-card';
+import { RepositoryGallery } from '../repositories/repository-gallery';
 import { SearchResult, SearchService } from './search-service';
+
+/** The name of the keyword in the address, as in /?q=calendar. */
+const KEYWORD_PARAM = 'q';
+
+/** The server rejects anything longer. */
+const MAX_KEYWORD_LENGTH = 256;
 
 @Component({
   selector: 'app-search-page',
@@ -25,7 +29,7 @@ import { SearchResult, SearchService } from './search-service';
     MatFormFieldModule,
     MatInputModule,
     MatProgressBarModule,
-    RepositoryCard,
+    RepositoryGallery,
   ],
   templateUrl: './search-page.html',
   styleUrl: './search-page.scss',
@@ -34,14 +38,14 @@ export class SearchPage {
   private readonly searchService = inject(SearchService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly snackBar = inject(MatSnackBar);
-  protected readonly bookmarks = inject(BookmarksService);
+  private readonly errorBar = inject(ErrorBar);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     // The pattern asks for at least one character that is not a space.
     keyword: ['', [Validators.required, Validators.pattern(/\S/)]],
   });
 
+  protected readonly maxKeywordLength = MAX_KEYWORD_LENGTH;
   protected readonly result = signal<SearchResult | null>(null);
   protected readonly isLoading = signal(false);
   protected readonly errorMessage = signal('');
@@ -49,10 +53,11 @@ export class SearchPage {
   private readonly searches = new Subject<string>();
 
   constructor() {
-    this.bookmarks
+    // Shows which of the results are already saved.
+    inject(BookmarksService)
       .load()
       .pipe(takeUntilDestroyed())
-      .subscribe({ error: (error: HttpErrorResponse) => this.showError(error) });
+      .subscribe({ error: (error: HttpErrorResponse) => this.errorBar.show(error) });
 
     // switchMap cancels the previous search, so an old answer never replaces a newer one.
     this.searches
@@ -67,7 +72,7 @@ export class SearchPage {
 
     // The keyword is kept in the address, so refresh, back and shared links repeat the search.
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
-      const keyword = params.get('q') ?? '';
+      const keyword = params.get(KEYWORD_PARAM) ?? '';
       this.form.reset({ keyword });
       this.searches.next(keyword);
     });
@@ -80,18 +85,12 @@ export class SearchPage {
 
     const keyword = this.form.getRawValue().keyword.trim();
 
-    if (keyword === this.route.snapshot.queryParamMap.get('q')) {
+    if (keyword === this.route.snapshot.queryParamMap.get(KEYWORD_PARAM)) {
       // The address does not change, so search again directly. Useful after an error.
       this.searches.next(keyword);
     } else {
-      this.router.navigate([], { queryParams: { q: keyword } });
+      this.router.navigate([], { queryParams: { [KEYWORD_PARAM]: keyword } });
     }
-  }
-
-  protected toggleBookmark(repository: Repository): void {
-    this.bookmarks
-      .toggle(repository)
-      .subscribe({ error: (error: HttpErrorResponse) => this.showError(error) });
   }
 
   /** Returns null when there is nothing to show. */
@@ -110,9 +109,5 @@ export class SearchPage {
         return of(null);
       }),
     );
-  }
-
-  private showError(error: HttpErrorResponse): void {
-    this.snackBar.open(getErrorMessage(error), 'Close', { duration: 6000 });
   }
 }

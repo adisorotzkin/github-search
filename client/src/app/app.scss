@@ -8,9 +8,19 @@ mat-toolbar {
 }
 
 .title {
-  flex: 1;
   font-size: 18px;
   font-weight: 600;
+}
+
+nav {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  margin-left: 16px;
+}
+
+.current {
+  background: var(--mat-sys-outline-variant);
 }
 
 .username {
@@ -23,4 +33,24 @@ main {
   max-width: 1200px;
   margin: 0 auto;
   padding: 24px;
+}
+
+// On a phone there is only room for the links, so the name of the site and user are hidden.
+@media (max-width: 600px) {
+  mat-toolbar {
+    padding: 0 12px;
+  }
+
+  nav {
+    margin-left: 0;
+  }
+
+  nav ~ .username,
+  .title:has(~ nav) {
+    display: none;
+  }
+
+  main {
+    padding: 16px;
+  }
 }

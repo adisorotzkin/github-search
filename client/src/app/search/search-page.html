@@ -3,7 +3,7 @@
 <form [formGroup]="form" (ngSubmit)="submit()" role="search">
   <mat-form-field appearance="outline">
     <mat-label>Keyword</mat-label>
-    <input matInput formControlName="keyword" type="search" maxlength="256" />
+    <input matInput formControlName="keyword" type="search" [maxlength]="maxKeywordLength" />
     @if (form.controls.keyword.invalid) {
       <mat-error>Enter a keyword to search for</mat-error>
     }
@@ -32,15 +32,5 @@
 </p>
 
 @if (result(); as found) {
-  <ul class="gallery" [class.outdated]="isLoading()">
-    @for (repository of found.items; track repository.id) {
-      <li>
-        <app-repository-card
-          [repository]="repository"
-          [isBookmarked]="bookmarks.isBookmarked(repository)"
-          (bookmarkClick)="toggleBookmark(repository)"
-        />
-      </li>
-    }
-  </ul>
+  <app-repository-gallery [class.outdated]="isLoading()" [repositories]="found.items" />
 }

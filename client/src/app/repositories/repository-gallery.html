@@ -1,0 +1,11 @@
+<ul>
+  @for (repository of repositories(); track repository.id) {
+    <li>
+      <app-repository-card
+        [repository]="repository"
+        [isBookmarked]="bookmarks.isBookmarked(repository)"
+        (bookmarkClick)="toggleBookmark(repository)"
+      />
+    </li>
+  }
+</ul>

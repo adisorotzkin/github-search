@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { API_BASE_URL } from '../api-urls';
+import { EXPIRED_PARAM, PAGE_URLS } from '../page-urls';
 import { AuthService } from './auth-service';
 
 /** Attaches the token to every request to our API. */
@@ -23,7 +24,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
       // The server no longer accepts the token, so the user has to log in again.
       if (error.status === 401) {
         auth.logout();
-        router.navigate(['/login'], { queryParams: { expired: true } });
+        router.navigate([PAGE_URLS.login], { queryParams: { [EXPIRED_PARAM]: true } });
       }
 
       return throwError(() => error);

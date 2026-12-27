@@ -6,6 +6,8 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router } from '@angular/router';
+import { LOGIN_EXPIRED_MESSAGE, SERVER_UNAVAILABLE_MESSAGE } from '../api-error';
+import { EXPIRED_PARAM, PAGE_URLS } from '../page-urls';
 import { AuthService } from './auth-service';
 
 @Component({
@@ -31,11 +33,9 @@ export class LoginPage {
 
   protected readonly isSubmitting = signal(false);
 
-  // The interceptor adds "expired" to the address when the server rejects an old token.
+  // The interceptor adds this parameter when the server rejects an old token.
   protected readonly message = signal(
-    inject(ActivatedRoute).snapshot.queryParamMap.has('expired')
-      ? 'Your login has expired. Please log in again.'
-      : '',
+    inject(ActivatedRoute).snapshot.queryParamMap.has(EXPIRED_PARAM) ? LOGIN_EXPIRED_MESSAGE : '',
   );
 
   protected logIn(): void {
@@ -48,7 +48,7 @@ export class LoginPage {
     this.isSubmitting.set(true);
 
     this.auth.login(username, password).subscribe({
-      next: () => this.router.navigate(['/']),
+      next: () => this.router.navigate([PAGE_URLS.search]),
       error: (error: HttpErrorResponse) => {
         this.message.set(toMessage(error.status));
         this.isSubmitting.set(false);
@@ -64,6 +64,6 @@ function toMessage(status: number): string {
     case 429:
       return 'Too many login attempts. Try again in a minute.';
     default:
-      return 'The server is not available. Please try again later.';
+      return SERVER_UNAVAILABLE_MESSAGE;
   }
 }

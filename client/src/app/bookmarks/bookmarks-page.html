@@ -1,0 +1,13 @@
+<h1>My bookmarks</h1>
+
+<!-- Always in the page, so screen readers announce a message when it appears. -->
+<p class="error" role="alert">{{ errorMessage() }}</p>
+
+@if (bookmarks().length) {
+  <app-repository-gallery [repositories]="bookmarks()" />
+} @else if (isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading bookmarks" />
+} @else if (!errorMessage()) {
+  <p>Nothing saved yet. Use the bookmark button on a search result to keep it here.</p>
+  <a matButton="filled" [routerLink]="pages.search">Search repositories</a>
+}

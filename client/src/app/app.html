@@ -4,6 +4,24 @@
     <span class="title">GitHub Search</span>
 
     @if (username(); as name) {
+      <nav aria-label="Main">
+        <a
+          matButton
+          [routerLink]="pages.search"
+          routerLinkActive="current"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="ignoreKeyword"
+          >Search</a
+        >
+        <a
+          matButton
+          [routerLink]="pages.bookmarks"
+          routerLinkActive="current"
+          ariaCurrentWhenActive="page"
+          >Bookmarks</a
+        >
+      </nav>
+
       <span class="username">{{ name }}</span>
       <button matButton="outlined" type="button" (click)="logOut()">Log out</button>
     }

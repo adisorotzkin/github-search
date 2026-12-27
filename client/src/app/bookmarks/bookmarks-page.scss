@@ -1,0 +1,11 @@
+p {
+  margin: 0 0 24px;
+}
+
+.error {
+  color: var(--mat-sys-error);
+
+  &:empty {
+    display: none;
+  }
+}
