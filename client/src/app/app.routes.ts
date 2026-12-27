@@ -5,11 +5,13 @@ import { loggedInGuard, loggedOutGuard } from './auth/auth-guards';
 export const routes: Routes = [
   {
     path: '',
+    title: 'Search | GitHub Search',
     canActivate: [loggedInGuard],
     loadComponent: () => import('./search/search-page').then((file) => file.SearchPage),
   },
   {
     path: 'login',
+    title: 'Log in | GitHub Search',
     canActivate: [loggedOutGuard],
     loadComponent: () => import('./auth/login-page').then((file) => file.LoginPage),
   },

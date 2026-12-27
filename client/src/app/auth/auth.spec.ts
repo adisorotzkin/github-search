@@ -91,6 +91,8 @@ describe('Authentication', () => {
     logIn();
     await RouterTestingHarness.create('/login');
 
+    // The search page opened, and it loads the bookmarks.
+    server.expectOne('/api/bookmarks').flush([]);
     expect(TestBed.inject(Router).url).toBe('/');
   });
 
@@ -101,7 +103,7 @@ describe('Authentication', () => {
     type(username, 'demo1');
     type(password, 'wrong');
 
-    page.querySelector('form')!.dispatchEvent(new Event('submit'));
+    page.querySelector('form')?.dispatchEvent(new Event('submit'));
     server.expectOne('/api/auth/login').flush(null, { status: 401, statusText: 'Unauthorized' });
     await harness.fixture.whenStable();
 

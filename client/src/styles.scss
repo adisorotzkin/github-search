@@ -55,3 +55,20 @@ body {
     )
   );
 }
+
+h1 {
+  margin: 0 0 24px;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+// The grid of repository cards. It is shared, because two pages show it.
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

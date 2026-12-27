@@ -1,12 +1,14 @@
-<mat-toolbar>
-  <mat-icon class="logo" aria-hidden="true">bookmark</mat-icon>
-  <span class="title">GitHub Search</span>
+<header>
+  <mat-toolbar>
+    <mat-icon class="logo" aria-hidden="true">bookmark</mat-icon>
+    <span class="title">GitHub Search</span>
 
-  @if (username(); as name) {
-    <span class="username">{{ name }}</span>
-    <button matButton="outlined" type="button" (click)="logOut()">Log out</button>
-  }
-</mat-toolbar>
+    @if (username(); as name) {
+      <span class="username">{{ name }}</span>
+      <button matButton="outlined" type="button" (click)="logOut()">Log out</button>
+    }
+  </mat-toolbar>
+</header>
 
 <main>
   <router-outlet />

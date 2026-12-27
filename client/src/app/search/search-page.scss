@@ -1,0 +1,36 @@
+form {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 640px;
+}
+
+mat-form-field {
+  flex: 1;
+}
+
+form button {
+  height: 56px;
+  padding: 0 28px;
+}
+
+// Keeps its height when empty, so the results do not jump when a search starts.
+.progress {
+  height: 4px;
+  margin: 4px 0 16px;
+}
+
+.error {
+  margin: 0;
+  color: var(--mat-sys-error);
+}
+
+.summary {
+  margin: 0 0 16px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+// The previous results stay visible, but faded, while a new search is running.
+.outdated {
+  opacity: 0.5;
+}

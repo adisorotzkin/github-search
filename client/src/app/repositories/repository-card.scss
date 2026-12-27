@@ -1,0 +1,51 @@
+mat-card {
+  height: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+img {
+  border-radius: 50%;
+  background: var(--mat-sys-surface);
+}
+
+button {
+  // Lines the icon up with the edge of the card, and not with the invisible button around it.
+  margin: -8px -8px 0 0;
+
+  &.saved {
+    color: var(--app-bookmark);
+  }
+}
+
+h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--mat-sys-primary);
+    text-decoration: underline;
+  }
+}
+
+p {
+  margin: 4px 0 0;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}

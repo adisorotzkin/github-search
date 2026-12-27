@@ -1,0 +1,24 @@
+<mat-card appearance="outlined">
+  <div class="top">
+    <!-- The owner's name is written below, so screen readers can skip the picture. -->
+    <img [src]="repository().owner.avatar_url" alt="" width="56" height="56" loading="lazy" />
+
+    <button
+      matIconButton
+      type="button"
+      [class.saved]="isBookmarked()"
+      [attr.aria-label]="'Bookmark ' + repository().name"
+      [attr.aria-pressed]="isBookmarked()"
+      (click)="bookmarkClick.emit()"
+    >
+      <mat-icon>{{ isBookmarked() ? 'bookmark' : 'bookmark_border' }}</mat-icon>
+    </button>
+  </div>
+
+  <h2>
+    <a [href]="repository().html_url" target="_blank" rel="noopener noreferrer">{{
+      repository().name
+    }}</a>
+  </h2>
+  <p>{{ repository().owner.login }}</p>
+</mat-card>

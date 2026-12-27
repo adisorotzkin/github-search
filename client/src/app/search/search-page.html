@@ -1,0 +1,46 @@
+<h1>Search repositories</h1>
+
+<form [formGroup]="form" (ngSubmit)="submit()" role="search">
+  <mat-form-field appearance="outline">
+    <mat-label>Keyword</mat-label>
+    <input matInput formControlName="keyword" type="search" maxlength="256" />
+    @if (form.controls.keyword.invalid) {
+      <mat-error>Enter a keyword to search for</mat-error>
+    }
+  </mat-form-field>
+
+  <button matButton="filled" type="submit">Search</button>
+</form>
+
+<div class="progress">
+  @if (isLoading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Searching" />
+  }
+</div>
+
+<p class="error" role="alert">{{ errorMessage() }}</p>
+
+<!-- Always in the page, so screen readers announce the result of every search. -->
+<p class="summary" role="status">
+  @if (result(); as found) {
+    @if (found.items.length) {
+      Showing {{ found.items.length }} of {{ found.total_count | number }} repositories
+    } @else {
+      No repositories found. Try a different keyword.
+    }
+  }
+</p>
+
+@if (result(); as found) {
+  <ul class="gallery" [class.outdated]="isLoading()">
+    @for (repository of found.items; track repository.id) {
+      <li>
+        <app-repository-card
+          [repository]="repository"
+          [isBookmarked]="bookmarks.isBookmarked(repository)"
+          (bookmarkClick)="toggleBookmark(repository)"
+        />
+      </li>
+    }
+  </ul>
+}
