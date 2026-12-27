@@ -1,0 +1,42 @@
+:host {
+  display: flex;
+  justify-content: center;
+  padding: clamp(16px, 10vh, 96px) 16px 32px;
+}
+
+mat-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 16px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.intro {
+  margin: 8px 0 28px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+button {
+  height: 48px;
+}
+
+.message {
+  margin: 0 0 8px;
+  color: var(--mat-sys-error);
+
+  &:empty {
+    display: none;
+  }
+}

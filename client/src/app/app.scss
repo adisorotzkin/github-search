@@ -1,0 +1,20 @@
+mat-toolbar {
+  gap: 8px;
+  padding: 0 24px;
+}
+
+.logo {
+  color: var(--app-bookmark);
+}
+
+.title {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.username {
+  margin-right: 8px;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 15px;
+}
