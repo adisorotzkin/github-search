@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using GithubSearch.Api.Services;
 
 namespace GithubSearch.Api.Endpoints;
@@ -41,6 +42,11 @@ public static class RepositoryEndpoints
         catch (HttpRequestException ex)
         {
             return ToErrorResult(ex.StatusCode);
+        }
+        catch (JsonException)
+        {
+            // The answer was not JSON, for example a page from a proxy that blocked the request.
+            return Error("GitHub is currently unavailable.", StatusCodes.Status502BadGateway);
         }
         catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
         {

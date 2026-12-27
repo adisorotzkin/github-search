@@ -35,7 +35,7 @@ public static class SecurityConfiguration
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
             {
-                // Keep the original claim names, such as "sub" and "sid".
+                // Keep the original claim names, such as "sub".
                 options.MapInboundClaims = false;
 
                 // Signature, issuer, audience and expiration are all checked.

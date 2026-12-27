@@ -23,3 +23,18 @@ Authorization: Bearer {{login.response.body.$.token}}
 
 ### No token - returns 401
 GET {{host}}/api/repositories/search?q=calendar
+
+### Add a bookmark - returns 204
+POST {{host}}/api/bookmarks
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "id": 84631679, "name": "CalendarView", "html_url": "https://github.com/huanghaibin-dev/CalendarView" }
+
+### List bookmarks
+GET {{host}}/api/bookmarks
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Remove a bookmark - returns 204
+DELETE {{host}}/api/bookmarks/84631679
+Authorization: Bearer {{login.response.body.$.token}}

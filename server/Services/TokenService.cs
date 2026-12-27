@@ -17,11 +17,11 @@ public interface ITokenService
 }
 
 /// <summary>Creates JWTs signed with the server's key.</summary>
-public class TokenService(JwtSettings settings, SecurityKey signingKey) : ITokenService
+public class TokenService(JwtSettings settings, SecurityKey signingKey, TimeProvider clock) : ITokenService
 {
     public AccessToken CreateToken(string username)
     {
-        var expiresAtUtc = DateTime.UtcNow.AddMinutes(settings.LifetimeMinutes);
+        var expiresAtUtc = clock.GetUtcNow().UtcDateTime.AddMinutes(settings.LifetimeMinutes);
 
         var descriptor = new SecurityTokenDescriptor
         {
@@ -31,13 +31,8 @@ public class TokenService(JwtSettings settings, SecurityKey signingKey) : IToken
             SigningCredentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256),
 
             // A token can be read by anyone who holds it, so it never contains secrets.
-            Subject = new ClaimsIdentity(
-            [
-                new Claim(JwtRegisteredClaimNames.Sub, username),
-
-                // A new ID for every login. The user's session will be stored under it.
-                new Claim(JwtRegisteredClaimNames.Sid, Guid.NewGuid().ToString())
-            ])
+            // The user's session is later found by this username.
+            Subject = new ClaimsIdentity([new Claim(JwtRegisteredClaimNames.Sub, username)])
         };
 
         return new AccessToken(new JsonWebTokenHandler().CreateToken(descriptor), expiresAtUtc);

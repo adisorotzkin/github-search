@@ -23,12 +23,22 @@ builder.Services.AddHttpClient<IGitHubSearchService, GitHubSearchService>(client
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddLoginRateLimit();
 
+// A single store for the whole server, so sessions survive between requests.
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<ISessionStore, InMemorySessionStore>();
+
 // Return every error, including unexpected ones, in the same JSON format.
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
-app.UseExceptionHandler();
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    // A request that cannot be read, such as broken JSON, is the client's mistake and not ours.
+    StatusCodeSelector = exception => exception is BadHttpRequestException badRequest
+        ? badRequest.StatusCode
+        : StatusCodes.Status500InternalServerError
+});
 app.UseStatusCodePages();
 
 // The order matters: first identify the user, then check what the user may access.
@@ -38,5 +48,6 @@ app.UseRateLimiter();
 
 app.MapAuthEndpoints();
 app.MapRepositoryEndpoints();
+app.MapBookmarkEndpoints();
 
 app.Run();
