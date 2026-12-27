@@ -1,41 +1,26 @@
+using GithubSearch.Api.Endpoints;
+using GithubSearch.Api.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+// Fail at startup, with a clear message, if the GitHub address is missing.
+var gitHubBaseUrl = builder.Configuration["GitHub:BaseUrl"]
+    ?? throw new InvalidOperationException("GitHub:BaseUrl is not configured.");
+
+builder.Services.AddHttpClient<IGitHubSearchService, GitHubSearchService>(client =>
+{
+    client.BaseAddress = new Uri(gitHubBaseUrl);
+
+    // The default timeout is 100 seconds, which is too long for a user to wait.
+    client.Timeout = TimeSpan.FromSeconds(10);
+
+    // GitHub rejects requests without a User-Agent header.
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("GithubSearch-App");
+    client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+});
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
-
-app.UseHttpsRedirection();
-
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+app.MapRepositoryEndpoints();
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}

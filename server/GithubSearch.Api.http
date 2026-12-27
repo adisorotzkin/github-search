@@ -1,6 +1,7 @@
-@GithubSearch.Api_HostAddress = http://localhost:5286
+@host = http://localhost:5286
 
-GET {{GithubSearch.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Search repositories
+GET {{host}}/api/repositories/search?q=calendar
 
-###
+### Empty keyword - returns 400
+GET {{host}}/api/repositories/search?q=
